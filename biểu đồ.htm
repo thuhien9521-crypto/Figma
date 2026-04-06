@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Báo cáo Số lượt người TGPL – Biểu đồ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy:        #0d3b6e;
+    --navy-light:  #1a5096;
+    --navy-dark:   #091f3a;
+    --accent-blue: #1e6fff;
+    --accent-teal: #00b4a6;
+    --accent-amber:#f59e0b;
+    --accent-rose: #e84393;
+    --green:       #16a34a;
+    --red:         #dc2626;
+    --sky:         #0ea5e9;
+    --purple:      #7c3aed;
+    --bg:          #f0f4f9;
+    --surface:     #ffffff;
+    --border:      #dde4ef;
+    --text-main:   #0f1f38;
+    --text-sub:    #5b6b84;
+    --text-muted:  #93a3bb;
+    --radius:      12px;
+    --shadow:      0 2px 12px rgba(13,59,110,.08);
+    --shadow-lg:   0 8px 32px rgba(13,59,110,.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    min-height: 100vh;
+  }
+
+  /* ── TOP NAV ── */
+  .topbar {
+    background: var(--navy-dark);
+    color: #fff;
+    padding: 0 28px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    letter-spacing: .01em;
+  }
+  .topbar span { opacity: .55; }
+  .topbar a { color: #93c5fd; text-decoration: none; opacity: .85; }
+  .topbar a:hover { opacity: 1; }
+  .chevron { opacity: .4; margin: 0 2px; }
+
+  /* ── PAGE HEADER ── */
+  .page-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .page-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy-dark);
+    line-height: 1.25;
+  }
+  .page-header .subtitle { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+
+  /* ── MAIN WRAPPER ── */
+  .main { padding: 20px 28px 40px; max-width: 1440px; }
+
+  /* ── FILTER PANEL ── */
+  .filter-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 22px 16px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .filter-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border-left: 3px solid var(--accent-blue);
+    padding-left: 8px;
+    margin-bottom: 14px;
+  }
+  .filter-row { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+  .filter-group { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 140px; }
+  .filter-group label { font-size: 11px; font-weight: 600; color: var(--text-sub); text-transform: uppercase; letter-spacing: .04em; }
+  .filter-group select,
+  .filter-group input {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fafbfd;
+    color: var(--text-main);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .filter-group select:focus,
+  .filter-group input:focus { border-color: var(--accent-blue); background: #fff; }
+  .filter-actions { display: flex; gap: 8px; }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .18s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover { background: var(--navy-light); }
+  .btn-ghost { background: #f0f4f9; color: var(--text-sub); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: #e2e8f0; }
+  .btn-excel { background: #16a34a; color: #fff; font-size: 12px; padding: 7px 14px; }
+  .btn-excel:hover { background: #15803d; }
+  .btn-pdf   { background: #dc2626; color: #fff; font-size: 12px; padding: 7px 14px; }
+  .btn-pdf:hover { background: #b91c1c; }
+
+  /* ── KPI CARDS ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .18s, box-shadow .18s;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-card.total::before  { background: var(--navy); }
+  .kpi-card.ttung::before  { background: var(--accent-amber); }
+  .kpi-card.tuvan::before  { background: var(--accent-teal); }
+  .kpi-card.daidien::before{ background: var(--accent-rose); }
+  .kpi-label { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-sub); }
+  .kpi-value {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+  .kpi-card.total .kpi-value  { color: var(--navy); }
+  .kpi-card.ttung .kpi-value  { color: var(--accent-amber); }
+  .kpi-card.tuvan .kpi-value  { color: var(--accent-teal); }
+  .kpi-card.daidien .kpi-value{ color: var(--accent-rose); }
+  .kpi-note { font-size: 11px; color: var(--text-muted); }
+  .kpi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    width: fit-content;
+  }
+  .kpi-badge.amber { background: #fef3c7; color: #b45309; }
+  .kpi-badge.teal  { background: #ccfbf1; color: #0d9488; }
+  .kpi-badge.rose  { background: #fce7f3; color: #9d174d; }
+
+  /* ── SECTION TOOLBAR ── */
+  .section-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy-dark);
+  }
+  .export-actions { display: flex; gap: 8px; }
+
+  /* ── CHART GRID ── */
+  .chart-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .chart-grid-3 {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-card.full { grid-column: 1 / -1; }
+  .chart-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .chart-card-title { font-size: 13.5px; font-weight: 700; color: var(--navy-dark); }
+  .chart-card-sub   { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .chart-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .chart-wrap canvas { max-width: 100%; }
+  .donut-center {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .donut-center .dc-num  { font-size: 24px; font-weight: 700; color: var(--navy-dark); letter-spacing: -.02em; }
+  .donut-center .dc-label{ font-size: 10px; color: var(--text-muted); text-align: center; font-weight: 500; }
+
+  /* Legend */
+  .legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .legend-label { font-size: 12px; color: var(--text-sub); flex: 1; }
+  .legend-val   { font-size: 12.5px; font-weight: 700; color: var(--text-main); }
+  .legend-pct   { font-size: 11px; color: var(--text-muted); margin-left: 4px; }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* Note */
+  .chart-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-style: italic;
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  /* Tooltip style tag */
+  .tag-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 9px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .tag-navy   { background: #dbeafe; color: #1d4ed8; }
+  .tag-green  { background: #dcfce7; color: #15803d; }
+  .tag-amber  { background: #fef9c3; color: #a16207; }
+
+  /* Gender donut inline legend */
+  .gender-legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 12px;
+  }
+  .gender-item { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .gender-dot  { width: 12px; height: 12px; border-radius: 50%; }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid-3 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Animate in */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+  .kpi-card    { animation: fadeUp .35s ease both; }
+  .kpi-card:nth-child(1) { animation-delay:.05s; }
+  .kpi-card:nth-child(2) { animation-delay:.10s; }
+  .kpi-card:nth-child(3) { animation-delay:.15s; }
+  .kpi-card:nth-child(4) { animation-delay:.20s; }
+  .chart-card  { animation: fadeUp .4s ease both; animation-delay:.25s; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="topbar">
+  <a href="#">Hệ thống quản lý TGPL</a>
+  <span class="chevron">›</span>
+  <a href="#">Khai thác báo cáo</a>
+  <span class="chevron">›</span>
+  <span style="color:#e2e8f0;">Số lượt người TGPL – Biểu đồ</span>
+</div>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div>
+    <h1>Báo cáo Số lượt người được Trợ giúp pháp lý <span style="font-size:14px;font-weight:400;color:var(--text-sub)">– Dạng biểu đồ</span></h1>
+    <div class="subtitle">Phân tích trực quan theo hình thức, lĩnh vực pháp luật và diện đối tượng</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- FILTER PANEL -->
+  <div class="filter-panel">
+    <div class="filter-title">🔍 Bộ lọc tra cứu</div>
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>Năm báo cáo</label>
+        <select><option>Năm 2025</option><option>Năm 2024</option><option>Năm 2023</option></select>
+      </div>
+      <div class="filter-group">
+        <label>Đơn vị tiếp nhận</label>
+        <select><option>— Tất cả đơn vị —</option><option>Trung tâm TGPL tỉnh A</option></select>
+
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary">🔍 Tìm kiếm</button>
+        <button class="btn btn-ghost">Đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+
+
+  <!-- SECTION 1 -->
+  <div class="section-toolbar">
+    <div class="export-actions">
+      <button class="btn btn-excel">⬇ Xuất Excel</button>
+      <button class="btn btn-pdf">⬇ Xuất PDF</button>
+    </div>
+  </div>
+
+  <div class="chart-grid-2">
+    <!-- Donut 1: Hình thức TGPL -->
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">Cơ cấu hình thức TGPL</div>
+          <div class="chart-card-sub">Phân bổ theo 3 hình thức</div>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:200px;">
+        <canvas id="chartHinhThuc"></canvas>
+        <div class="donut-center">
+          <div class="dc-num">24.856</div>
+          <div class="dc-label">tổng lượt</div>
+        </div>
+      </div>
+      <div class="legend-list" style="margin-top:14px;">
+        <div class="legend-row">
+          <div class="legend-dot" style="background:#f59e0b;"></div>
+          <div class="legend-label">Tham gia tố tụng</div>
+          <div class="legend-val">9.342 <span class="legend-pct">37,6%</span></div>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot" style="background:#00b4a6;"></div>
+          <div class="legend-label">Tư vấn pháp luật</div>
+          <div class="legend-val">14.128 <span class="legend-pct">56,8%</span></div>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot" style="background:#e84393;"></div>
+          <div class="legend-label">Đại diện ngoài tố tụng</div>
+          <div class="legend-val">1.386 <span class="legend-pct">5,6%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Donut 2: Giới tính -->
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">Tỷ lệ Nam / Nữ</div>
+          <div class="chart-card-sub">Cơ cấu giới tính toàn bộ</div>
+        </div>
+      </div>
+      <div class="chart-wrap" style="height:200px;">
+        <canvas id="chartGioiTinh"></canvas>
+        <div class="donut-center">
+          <div class="dc-num">24.856</div>
+          <div class="dc-label">tổng lượt</div>
+        </div>
+      </div>
+      <div class="gender-legend" style="margin-top:14px;">
+        <div class="gender-item">
+          <div class="gender-dot" style="background:#1e6fff;"></div>
+          <span><strong>Nam</strong> – 13.892 lượt <span class="legend-pct" style="font-size:11px;color:#93a3bb;">(55,9%)</span></span>
+        </div>
+        <div class="gender-item">
+          <div class="gender-dot" style="background:#e84393;"></div>
+          <span><strong>Nữ</strong> – 10.964 lượt <span class="legend-pct" style="font-size:11px;color:#93a3bb;">(44,1%)</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- SECTION 2: Lĩnh vực -->
+  <div class="section-toolbar">
+    <div class="section-title">Phân tích theo lĩnh vực pháp luật</div>
+  </div>
+  <div class="chart-card full" style="margin-bottom:16px;">
+    <div class="chart-card-header">
+      <div>
+        <div class="chart-card-title">Số lượt TGPL theo lĩnh vực pháp luật</div>
+        <div class="chart-card-sub">Phân tách theo hình thức – tổng số hiển thị trên đầu mỗi cột</div>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        <span style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-sub);"><span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>Tham gia tố tụng</span>
+        <span style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-sub);"><span style="width:10px;height:10px;border-radius:50%;background:#00b4a6;display:inline-block;"></span>Tư vấn pháp luật</span>
+        <span style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-sub);"><span style="width:10px;height:10px;border-radius:50%;background:#e84393;display:inline-block;"></span>Đại diện ngoài tố tụng</span>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:280px;">
+      <canvas id="chartLinhVuc"></canvas>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- SECTION 3: Đối tượng – Full width horizontal bar -->
+  <div class="section-toolbar">
+    <div class="section-title">Số lượt người TGPL theo diện đối tượng</div>
+    <span class="tag-pill tag-navy">Tất cả đối tượng</span>
+  </div>
+
+  <div class="chart-card full" style="margin-bottom:16px;">
+    <div class="chart-card-header">
+      <div>
+        <div class="chart-card-title">Phân bổ lượt người theo từng diện đối tượng được TGPL</div>
+      </div>
+    </div>
+    <div class="chart-wrap" style="height:540px; align-items:flex-start;">
+      <canvas id="chartDoiTuong" style="width:100%!important;"></canvas>
+    </div>
+    <div class="chart-note">* Một lượt người có thể thuộc nhiều diện → tổng theo diện có thể lớn hơn tổng số thực tế</div>
+  </div>
+
+  
+
+</div><!-- .main -->
+
+<script>
+Chart.defaults.font.family = "'Be Vietnam Pro', sans-serif";
+Chart.defaults.font.size   = 12;
+
+const COLORS = {
+  navy:   '#0d3b6e',
+  blue:   '#1e6fff',
+  teal:   '#00b4a6',
+  amber:  '#f59e0b',
+  rose:   '#e84393',
+  purple: '#7c3aed',
+  green:  '#16a34a',
+  red:    '#dc2626',
+  sky:    '#0ea5e9',
+  orange: '#f97316',
+  indigo: '#4f46e5',
+  pink:   '#ec4899',
+};
+
+// ── 1. Hình thức TGPL donut ──
+const ctxHinhThuc = document.getElementById('chartHinhThuc');
+new Chart(ctxHinhThuc, {
+  type: 'doughnut',
+  data: {
+    labels: ['Tham gia tố tụng','Tư vấn pháp luật','Đại diện ngoài tố tụng'],
+    datasets: [{
+      data: [9342, 14128, 1386],
+      backgroundColor: [COLORS.amber, COLORS.teal, COLORS.rose],
+      borderWidth: 0,
+      hoverOffset: 6,
+    }]
+  },
+  options: {
+    cutout: '68%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: ctx => ` ${ctx.label}: ${ctx.raw.toLocaleString('vi-VN')} lượt`
+    }}},
+    animation: { animateRotate: true, duration: 900 }
+  }
+});
+
+// ── 2. Giới tính donut ──
+const ctxGioiTinh = document.getElementById('chartGioiTinh');
+new Chart(ctxGioiTinh, {
+  type: 'doughnut',
+  data: {
+    labels: ['Nam','Nữ'],
+    datasets: [{
+      data: [13892, 10964],
+      backgroundColor: [COLORS.blue, COLORS.rose],
+      borderWidth: 0,
+      hoverOffset: 6,
+    }]
+  },
+  options: {
+    cutout: '68%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: {
+      label: ctx => ` ${ctx.label}: ${ctx.raw.toLocaleString('vi-VN')} lượt`
+    }}},
+  }
+});
+
+// ── 4. Lĩnh vực stacked bar (full-width, với data label tổng) ──
+const lvTotals = [11240, 8420, 3280, 1916];
+const ctxLV = document.getElementById('chartLinhVuc');
+new Chart(ctxLV, {
+  type: 'bar',
+  data: {
+    labels: ['Pháp luật hình sự','Dân sự, hôn nhân GĐ','Pháp luật hành chính','Các lĩnh vực pháp luật khác'],
+    datasets: [
+      { label:'Tham gia tố tụng', data:[7060,1890,670,202],  backgroundColor: COLORS.amber, borderRadius:{topLeft:0,topRight:0,bottomLeft:4,bottomRight:4}, stack:'s' },
+      { label:'Tư vấn pháp luật', data:[2750,5640,1210,1448], backgroundColor: COLORS.teal,  borderRadius:0, stack:'s' },
+      { label:'Đại diện ngoài TT',data:[0,890,230,266],   backgroundColor: COLORS.rose,  borderRadius:{topLeft:4,topRight:4,bottomLeft:0,bottomRight:0}, stack:'s' },
+    ]
+  },
+  plugins: [{
+    id: 'totalLabel',
+    afterDatasetsDraw(chart) {
+      const { ctx, data, scales: { x, y } } = chart;
+      lvTotals.forEach((total, i) => {
+        const xPos = x.getPixelForValue(i);
+        const yPos = y.getPixelForValue(total);
+        ctx.save();
+        ctx.font = "bold 12px 'Be Vietnam Pro', sans-serif";
+        ctx.fillStyle = '#0f1f38';
+        ctx.textAlign = 'center';
+        ctx.fillText(total.toLocaleString('vi-VN'), xPos, yPos - 8);
+        ctx.restore();
+      });
+    }
+  }],
+  options: {
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toLocaleString('vi-VN')} lượt`
+        }
+      }
+    },
+    scales: {
+      x: { stacked:true, grid:{display:false}, ticks:{ font:{size:12}, color:'#2d3a4e' } },
+      y: { stacked:true, grid:{color:'#f0f4f9'}, ticks:{ callback:v=>v.toLocaleString('vi-VN') }, max: 13500 }
+    },
+    animation: { duration: 900 }
+  }
+});
+
+// ── 6. Đối tượng horizontal bar (20 nhóm) ──
+const doiTuongLabels = [
+  'Người thuộc hộ nghèo',
+  'Người dân tộc thiểu số vùng đặc biệt khó khăn',
+  'Người có công với cách mạng',
+  'Trẻ em',
+  'Người cao tuổi',
+  'Người bị buộc tội thuộc hộ cận nghèo',
+  'Người khuyết tật',
+  'Thân nhân liệt sỹ / người có công nuôi dưỡng',
+  'Nạn nhân bạo lực gia đình',
+  'Người nhiễm chất độc da cam',
+  'CTN: Người bị buộc tội',
+  'Người nhiễm HIV',
+  'Nạn nhân mua bán người',
+  'CTN: Người bị tố giác',
+  'CTN: Bị hại',
+  'CTN: Người bị kiến nghị khởi tố',
+  'CTN: Chấp hành biện pháp chuyển hướng',
+  'CTN: Phạm nhân',
+  'Người bị giữ trong TH khẩn cấp',
+  'CTN: Người làm chứng',
+];
+const doiTuongData = [4890, 2130, 3120, 1890, 1340, 1340, 2890, 2340, 1240, 890, 880, 1006, 706, 450, 560, 380, 620, 520, 290, 720];
+
+// sort descending
+const idx = [...Array(20).keys()].sort((a,b)=>doiTuongData[b]-doiTuongData[a]);
+const sortedLabels = idx.map(i=>doiTuongLabels[i]);
+const sortedData   = idx.map(i=>doiTuongData[i]);
+
+// color by magnitude
+const palette = [
+  '#1e6fff','#1a7ad4','#0ea5e9','#00b4a6','#16a34a',
+  '#4ade80','#f59e0b','#f97316','#e84393','#7c3aed',
+  '#6366f1','#8b5cf6','#ec4899','#dc2626','#ef4444',
+  '#f87171','#0891b2','#0284c7','#2563eb','#3b82f6',
+];
+
+const ctxDT = document.getElementById('chartDoiTuong');
+new Chart(ctxDT, {
+  type: 'bar',
+  data: {
+    labels: sortedLabels,
+    datasets: [{
+      label: 'Số lượt người',
+      data: sortedData,
+      backgroundColor: sortedData.map((_,i)=>palette[i % palette.length]),
+      borderRadius: 4,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.raw.toLocaleString('vi-VN')} lượt người`
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: '#f0f4f9' },
+        ticks: { callback: v => v.toLocaleString('vi-VN'), font:{size:11} }
+      },
+      y: {
+        grid: { display: false },
+        ticks: { font: { size: 11.5 }, color: '#2d3a4e' }
+      }
+    },
+    animation: { duration: 1000 },
+    layout: { padding: { right: 10 } }
+  }
+});
+
+// ── 7. Trend line ──
+const months = ['Th.1','Th.2','Th.3','Th.4','Th.5','Th.6','Th.7','Th.8','Th.9','Th.10','Th.11','Th.12'];
+const ctxTrend = document.getElementById('chartTrend');
+new Chart(ctxTrend, {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [
+      {
+        label: 'Tham gia tố tụng',
+        data: [620,580,810,950,880,760,700,680,820,930,820,792],
+        borderColor: COLORS.amber,
+        backgroundColor: 'rgba(245,158,11,.08)',
+        fill: true, tension: .4, pointRadius: 4, pointHoverRadius: 6,
+        borderWidth: 2,
+      },
+      {
+        label: 'Tư vấn pháp luật',
+        data: [980,900,1200,1350,1300,1100,1050,980,1150,1450,1320,1348],
+        borderColor: COLORS.teal,
+        backgroundColor: 'rgba(0,180,166,.07)',
+        fill: true, tension: .4, pointRadius: 4, pointHoverRadius: 6,
+        borderWidth: 2,
+      },
+      {
+        label: 'Đại diện ngoài tố tụng',
+        data: [90,82,120,130,115,100,95,88,115,140,120,191],
+        borderColor: COLORS.rose,
+        backgroundColor: 'rgba(232,67,147,.07)',
+        fill: true, tension: .4, pointRadius: 4, pointHoverRadius: 6,
+        borderWidth: 2,
+      },
+    ]
+  },
+  options: {
+    plugins: {
+      legend: { position:'top', labels:{boxWidth:10, padding:14, font:{size:11}} }
+    },
+    scales: {
+      x: { grid:{display:false} },
+      y: {
+        grid: { color:'#f0f4f9' },
+        ticks: { callback: v=>v.toLocaleString('vi-VN') }
+      }
+    },
+    animation: { duration: 1000 }
+  }
+});
+</script>
+</body>
+</html>
